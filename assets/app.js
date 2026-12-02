@@ -22,6 +22,18 @@
 
   if (!visible.length) { $("#empty").hidden = false; return; }
 
+  const covers = visible.flatMap((p) => p.items.filter((i) => i.type === "image" && i.src).slice(0, 1).map((i) => i.src)).slice(0, 6);
+  const bg = $("#hero-bg");
+  covers.forEach((src, k) => { const im = new Image(); im.src = src; im.alt = ""; if (!k) im.onload = () => im.classList.add("on"); bg.appendChild(im); });
+  const slides = bg.querySelectorAll("img");
+  let si = 0;
+  if (slides.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    setInterval(() => { slides[si].classList.remove("on"); si = (si + 1) % slides.length; slides[si].classList.add("on"); }, 7000);
+
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }) : null;
+
   const order = cfg.categories || [];
   const counts = {};
   visible.forEach((p) => (counts[p.category] = (counts[p.category] || 0) + 1));
@@ -48,20 +60,30 @@
       return `<button class="card" data-i="${idx}"><img loading="lazy" src="${cover(p)}" alt="${esc(p.alt || p.title)}">${badge}
         <div class="overlay"><div class="cat">${esc(p.category)}</div><div class="title">${esc(p.title)}</div></div></button>`;
     }).join("");
-    $("#grid").querySelectorAll(".card").forEach((c) => (c.onclick = () => open(+c.dataset.i)));
+    const grid = $("#grid");
+    grid.classList.remove("swap"); void grid.offsetWidth; grid.classList.add("swap");
+    grid.querySelectorAll(".card").forEach((c, k) => {
+      c.onclick = () => open(+c.dataset.i);
+      c.style.setProperty("--d", (k % 3) * 0.12 + "s");
+      const img = c.querySelector("img");
+      if (img.complete) img.classList.add("loaded"); else img.onload = img.onerror = () => img.classList.add("loaded");
+      io ? io.observe(c) : c.classList.add("in");
+    });
   }
 
   const lb = $("#lightbox");
   let pi = 0, ii = 0;
   function open(i) { pi = i; ii = 0; show(); lb.hidden = false; document.body.style.overflow = "hidden"; }
   function close() { lb.hidden = true; document.body.style.overflow = ""; lb.querySelector(".lb-media").innerHTML = ""; }
-  function show() {
+  function show(dir) {
     const p = list[pi], it = p.items[ii];
     const media = it.type === "video" && it.src
       ? `<video src="${it.src}" poster="${it.poster || ""}" controls autoplay playsinline></video>`
       : `<img src="${it.type === "video" ? it.poster : it.src}" alt="${esc(p.alt || p.title)}">`;
     const dots = p.items.length > 1 ? `<div class="lb-dots">${p.items.map((_, k) => `<span class="${k === ii ? "on" : ""}"></span>`).join("")}</div>` : "";
-    lb.querySelector(".lb-media").innerHTML = media + dots;
+    const box = lb.querySelector(".lb-media");
+    box.className = "lb-media" + (dir ? (dir > 0 ? " next" : " prev") : "");
+    box.innerHTML = media + dots;
     lb.querySelector(".lb-meta").textContent = [p.category, p.timestamp && new Date(p.timestamp).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })].filter(Boolean).join(" · ");
     lb.querySelector(".lb-caption").textContent = p.caption || "";
     const link = lb.querySelector(".lb-link");
@@ -72,7 +94,7 @@
     const p = list[pi];
     if (ii + d >= 0 && ii + d < p.items.length) ii += d;
     else { pi = (pi + d + list.length) % list.length; ii = d > 0 ? 0 : list[pi].items.length - 1; }
-    show();
+    show(d);
   }
   lb.querySelector(".lb-close").onclick = close;
   lb.querySelector(".lb-prev").onclick = () => step(-1);
