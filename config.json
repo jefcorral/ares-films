@@ -1,0 +1,22 @@
+{
+  "site": {
+    "name": "ARES Films",
+    "tagline": "Films & photography that tell your story",
+    "instagram": "https://www.instagram.com/ares_filmss",
+    "facebook": "https://www.facebook.com/ARESFilmss",
+    "email": ""
+  },
+  "categories": ["Weddings", "Events", "Portraits", "Commercial", "Behind the Scenes", "Other"],
+  "ai": {
+    "provider": "auto",
+    "openai_model": "gpt-4o-mini",
+    "anthropic_model": "claude-3-5-haiku-latest",
+    "hide_rule": "Hide promotional graphics, text-only posts, price lists, memes, reposts of other people's work, and low-quality or unrelated images. Show real photo/video work."
+  },
+  "download_videos": true,
+  "max_video_mb": 40,
+  "remove_deleted_posts": true,
+  "hidden_ids": [],
+  "force_show_ids": [],
+  "category_overrides": {}
+}

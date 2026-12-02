@@ -1,0 +1,58 @@
+:root { --bg:#0b0b0c; --fg:#f2efe9; --muted:#9a968f; --accent:#c9a96e; --card:#151517; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--fg); font:300 16px/1.6 Inter, system-ui, sans-serif; }
+a { color:inherit; }
+.hero { min-height:48vh; display:flex; flex-direction:column; padding:24px clamp(16px,5vw,64px);
+  background:radial-gradient(ellipse at 70% 20%, #2a2318 0%, transparent 60%), linear-gradient(180deg,#0b0b0c 0%,#111 100%); }
+.nav { display:flex; justify-content:space-between; align-items:center; }
+.brand { display:flex; align-items:center; gap:12px; text-decoration:none; font-weight:500; letter-spacing:.2em; text-transform:uppercase; font-size:14px; }
+.brand img { width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid #333; }
+.social { display:flex; gap:14px; }
+.social svg { width:22px; height:22px; fill:none; stroke:var(--fg); stroke-width:1.6; transition:stroke .2s; }
+.social svg .dot { fill:var(--fg); stroke:none; }
+.social a:hover svg { stroke:var(--accent); }
+.hero-text { margin:auto 0; padding:6vh 0 3vh; }
+.eyebrow { color:var(--accent); letter-spacing:.35em; text-transform:uppercase; font-size:12px; margin-bottom:12px; }
+h1 { font:600 clamp(48px,9vw,120px)/1 "Cormorant Garamond", serif; letter-spacing:.02em; }
+.tagline { color:var(--muted); font-size:clamp(16px,2vw,20px); margin-top:16px; max-width:36ch; }
+main { padding:0 clamp(16px,5vw,64px) 64px; }
+.filters { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 28px; position:sticky; top:0; padding:14px 0; background:var(--bg); z-index:5; }
+.filters button { background:none; border:1px solid #2c2c2f; color:var(--muted); padding:8px 16px; border-radius:999px; cursor:pointer; font:inherit; font-size:13px; letter-spacing:.05em; transition:all .2s; }
+.filters button:hover { color:var(--fg); border-color:#555; }
+.filters button.active { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+.filters .count { opacity:.6; margin-left:6px; font-size:11px; }
+.grid { columns:3 300px; column-gap:16px; }
+.card { break-inside:avoid; margin-bottom:16px; position:relative; overflow:hidden; border-radius:6px; background:var(--card); cursor:pointer; display:block; width:100%; border:0; padding:0; color:inherit; text-align:left; }
+.card img { width:100%; display:block; transition:transform .6s ease, opacity .4s; }
+.card:hover img { transform:scale(1.04); }
+.card .overlay { position:absolute; inset:auto 0 0 0; padding:40px 16px 14px; background:linear-gradient(transparent, rgba(0,0,0,.85)); opacity:0; transition:opacity .3s; }
+.card:hover .overlay, .card:focus-visible .overlay { opacity:1; }
+.card .title { font:500 20px/1.2 "Cormorant Garamond", serif; }
+.card .cat { color:var(--accent); font-size:11px; letter-spacing:.2em; text-transform:uppercase; }
+.badge { position:absolute; top:10px; right:10px; background:rgba(0,0,0,.55); border-radius:999px; padding:4px 9px; font-size:11px; letter-spacing:.05em; backdrop-filter:blur(4px); }
+.empty { text-align:center; padding:80px 0; color:var(--muted); }
+.btn { display:inline-block; margin-top:16px; border:1px solid var(--accent); color:var(--accent); padding:10px 22px; border-radius:999px; text-decoration:none; }
+.btn:hover { background:var(--accent); color:var(--bg); }
+.footer { border-top:1px solid #1f1f22; padding:28px clamp(16px,5vw,64px); color:var(--muted); font-size:13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.footer a { color:var(--fg); }
+.lightbox { position:fixed; inset:0; background:rgba(5,5,6,.96); z-index:50; display:flex; align-items:center; justify-content:center; padding:24px; }
+.lightbox[hidden] { display:none; }
+.lightbox figure { display:flex; gap:28px; max-width:1200px; width:100%; max-height:90vh; align-items:center; }
+.lb-media { flex:1 1 auto; display:flex; justify-content:center; min-width:0; position:relative; }
+.lb-media img, .lb-media video { max-width:100%; max-height:86vh; border-radius:4px; }
+.lb-dots { position:absolute; bottom:-22px; left:0; right:0; display:flex; gap:6px; justify-content:center; }
+.lb-dots span { width:6px; height:6px; border-radius:50%; background:#444; }
+.lb-dots span.on { background:var(--fg); }
+figcaption { flex:0 0 300px; max-height:86vh; overflow:auto; }
+.lb-meta { color:var(--accent); font-size:12px; letter-spacing:.2em; text-transform:uppercase; margin-bottom:10px; }
+.lb-caption { white-space:pre-line; color:#d8d4cc; font-size:14px; margin-bottom:16px; }
+.lb-link { color:var(--accent); font-size:14px; }
+.lightbox button { background:none; border:0; color:var(--fg); font-size:44px; cursor:pointer; opacity:.7; padding:8px; line-height:1; }
+.lightbox button:hover { opacity:1; }
+.lb-close { position:absolute; top:12px; right:20px; }
+@media (max-width:800px) {
+  .lightbox figure { flex-direction:column; overflow:auto; }
+  figcaption { flex:none; width:100%; }
+  .lb-prev, .lb-next { position:absolute; bottom:12px; }
+  .lb-prev { left:20px; } .lb-next { right:20px; }
+}
