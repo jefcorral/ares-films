@@ -1,0 +1,58 @@
+name: Sync Instagram
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly
+  workflow_dispatch:
+    inputs:
+      reclassify:
+        description: "Re-run AI on all posts (e.g. after editing categories)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [config.json, scripts/sync.py]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check token
+        id: token
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "::warning::IG_ACCESS_TOKEN secret is not set yet. See README for setup."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sync posts
+        if: steps.token.outputs.ok == 'true'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RECLASSIFY: ${{ inputs.reclassify && '1' || '0' }}
+        run: python scripts/sync.py
+      - name: Commit changes
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data media
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Sync Instagram posts"
+          git push
