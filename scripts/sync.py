@@ -11,7 +11,7 @@ Usage:
   python scripts/sync.py            sync posts
   python scripts/sync.py --refresh  print a refreshed long-lived token
 """
-import base64, json, os, re, sys, urllib.parse, urllib.request
+import base64, io, json, os, re, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -102,9 +102,28 @@ def download(url, stem, default_ext, max_bytes=None):
     blob = http(url, timeout=180)
     if max_bytes and len(blob) > max_bytes:
         return None
-    dest = MEDIA / (stem + ext_for(url, default_ext))
+    ext = ext_for(url, default_ext)
+    if ext in (".jpg", ".jpeg", ".png", ".webp", ".heic"):
+        blob, ext = shrink(blob, ext)
+    dest = MEDIA / (stem + ext)
     dest.write_bytes(blob)
     return dest.relative_to(ROOT).as_posix()
+
+
+def shrink(blob, ext, max_px=2048):
+    """Resize big photos to web size so the repo/site stays small (needs Pillow)."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        return blob, ext
+    try:
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(blob)))
+        img.thumbnail((max_px, max_px))
+        out = io.BytesIO()
+        img.convert("RGB").save(out, "JPEG", quality=85, optimize=True, progressive=True)
+        return (out.getvalue(), ".jpg") if out.tell() < len(blob) else (blob, ext)
+    except Exception:
+        return blob, ext
 
 
 def build_items(post, cfg):
@@ -183,10 +202,19 @@ def fallback_classify(cfg, caption):
     return {"show": True, "category": category, "tags": hashtags[:5], "title": title, "alt": title, "ai": False}
 
 
-def classify(cfg, caption, items):
+def ai_provider(cfg):
     provider = cfg["ai"].get("provider", "auto")
     if provider == "auto":
         provider = "openai" if os.environ.get("OPENAI_API_KEY") else "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "none"
+    return provider
+
+
+def ai_enabled(cfg):
+    return ai_provider(cfg) != "none"
+
+
+def classify(cfg, caption, items):
+    provider = ai_provider(cfg)
     if provider == "none":
         return fallback_classify(cfg, caption)
     imgs = image_b64([it["src"] if it["type"] == "image" else it.get("poster") for it in items if it.get("src") or it.get("poster")])
@@ -234,7 +262,7 @@ def main():
             post = {"id": m["id"], "permalink": m.get("permalink"), "timestamp": m.get("timestamp"),
                     "media_type": m.get("media_type"), "caption": m.get("caption", ""), "items": items}
             post.update(classify(cfg, post["caption"], items))
-        elif reclassify:
+        elif reclassify or (not post.get("ai") and ai_enabled(cfg)):
             post.update(classify(cfg, post["caption"], post["items"]))
         posts.append(post)
 
