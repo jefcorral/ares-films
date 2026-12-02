@@ -222,11 +222,6 @@ def main():
     save(DATA / "posts.json", posts)
 
     profile = fetch_profile()
-    if profile.get("profile_picture_url"):
-        try:
-            (ROOT / "assets" / "logo.jpg").write_bytes(http(profile["profile_picture_url"]))
-        except RuntimeError as e:
-            print("logo:", e, file=sys.stderr)
     profile.pop("profile_picture_url", None)
     profile.pop("id", None)
     profile["synced_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")

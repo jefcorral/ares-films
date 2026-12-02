@@ -4,9 +4,9 @@
   const [cfg, posts, profile] = await Promise.all([get("config.json", {}), get("data/posts.json", []), get("data/profile.json", {})]);
   const site = cfg.site || {};
 
-  if (site.name) document.querySelectorAll("#brand-name,#site-name,.foot-name").forEach((e) => (e.textContent = site.name));
+  if (site.name) document.querySelectorAll("#brand-name,.foot-name").forEach((e) => (e.textContent = site.name));
   if (site.name) document.title = site.name;
-  $("#tagline").textContent = site.tagline || "";
+  if (site.tagline) { $("#tagline").textContent = site.tagline; $("#tagline").hidden = false; }
   if (site.instagram) $("#ig-link").href = site.instagram;
   if (site.facebook) $("#fb-link").href = site.facebook;
   $("#year").textContent = new Date().getFullYear();

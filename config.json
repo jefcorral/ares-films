@@ -1,12 +1,19 @@
 {
   "site": {
     "name": "ARES Films",
-    "tagline": "Films & photography that tell your story",
+    "tagline": "",
     "instagram": "https://www.instagram.com/ares_filmss",
     "facebook": "https://www.facebook.com/ARESFilmss",
     "email": ""
   },
-  "categories": ["Weddings", "Events", "Portraits", "Commercial", "Behind the Scenes", "Other"],
+  "categories": [
+    "Weddings",
+    "Events",
+    "Portraits",
+    "Commercial",
+    "Behind the Scenes",
+    "Other"
+  ],
   "ai": {
     "provider": "auto",
     "openai_model": "gpt-4o-mini",
