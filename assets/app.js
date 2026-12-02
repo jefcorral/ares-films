@@ -9,6 +9,7 @@
   if (site.tagline) { $("#tagline").textContent = site.tagline; $("#tagline").hidden = false; }
   if (site.instagram) $("#ig-link").href = site.instagram;
   if (site.facebook) $("#fb-link").href = site.facebook;
+  if (site.tiktok) document.querySelectorAll("#tt-link,.tt-foot").forEach((e) => (e.href = site.tiktok));
   $("#year").textContent = new Date().getFullYear();
   if (profile.synced_at) $("#synced").textContent = "Synced from Instagram " + new Date(profile.synced_at).toLocaleDateString();
 
