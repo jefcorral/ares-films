@@ -21,6 +21,7 @@ jobs:
             echo "::warning::IG_ACCESS_TOKEN or GH_PAT secret missing; skipping refresh."
             exit 0
           fi
+          case "$IG_ACCESS_TOKEN" in IG*) ;; *) echo "Facebook Page token: no refresh needed."; exit 0;; esac
           NEW=$(python scripts/sync.py --refresh)
           echo "::add-mask::$NEW"
           gh secret set IG_ACCESS_TOKEN --body "$NEW" --repo "$GITHUB_REPOSITORY"

@@ -21,6 +21,10 @@ Instagram app → Settings → Account type and tools → Switch to professional
 
 The app can stay in Development mode — you only read your own account.
 
+**Alternative (Facebook login):** if the Instagram login route fails, use a Facebook Page token for the Page linked to @ares_filmss
+(Graph API Explorer → permissions `instagram_basic`, `pages_show_list`, `pages_read_engagement`). Extend it in the
+Access Token Debugger, then exchange it for a non-expiring Page token. `sync.py` auto-detects the token type.
+
 ### 3. Add GitHub secrets
 Repo → Settings → Secrets and variables → Actions → **New repository secret**:
 

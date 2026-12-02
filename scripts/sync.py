@@ -2,7 +2,8 @@
 """Sync Instagram posts into data/posts.json + media/, classifying each new post with AI.
 
 Env:
-  IG_ACCESS_TOKEN    Instagram API (Instagram Login) long-lived token. Required.
+  IG_ACCESS_TOKEN    Required. Either an Instagram Login token (starts with "IG") or a
+                     Facebook Page token for the Page linked to the Instagram account.
   OPENAI_API_KEY     or ANTHROPIC_API_KEY for AI tagging/filtering (optional).
   RECLASSIFY=1       re-run AI on all posts.
   IG_API_BASE        override API base (testing).
@@ -17,8 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 MEDIA = ROOT / "media"
-API = os.environ.get("IG_API_BASE", "https://graph.instagram.com")
+TOKEN = os.environ.get("IG_ACCESS_TOKEN", "")
+FB_LOGIN = bool(TOKEN) and not TOKEN.startswith("IG")
+API = os.environ.get("IG_API_BASE", "https://graph.facebook.com" if FB_LOGIN else "https://graph.instagram.com")
 VERSION = "v21.0"
+IG_USER = "me"
 MEDIA_FIELDS = ("id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,"
                 "children{id,media_type,media_url,thumbnail_url}")
 
@@ -46,8 +50,24 @@ def save(path, obj):
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
 
 
+def resolve_ig_user():
+    """With a Facebook Page/User token, find the Instagram account linked to the Page."""
+    global IG_USER
+    if not FB_LOGIN:
+        return
+    me = ig("me", fields="instagram_business_account")
+    if me.get("instagram_business_account"):
+        IG_USER = me["instagram_business_account"]["id"]
+        return
+    for page in ig("me/accounts", fields="instagram_business_account").get("data", []):
+        if page.get("instagram_business_account"):
+            IG_USER = page["instagram_business_account"]["id"]
+            return
+    raise RuntimeError("No Instagram account is linked to the Facebook Page(s) for this token")
+
+
 def fetch_all_media():
-    page = ig("me/media", fields=MEDIA_FIELDS, limit=50)
+    page = ig(f"{IG_USER}/media", fields=MEDIA_FIELDS, limit=50)
     items = []
     while True:
         items += page.get("data", [])
@@ -60,7 +80,7 @@ def fetch_all_media():
 def fetch_profile():
     for fields in ("username,name,profile_picture_url,followers_count,media_count", "username"):
         try:
-            return ig("me", fields=fields)
+            return ig(IG_USER, fields=fields)
         except RuntimeError as e:
             print("profile:", e, file=sys.stderr)
     return {}
@@ -180,6 +200,9 @@ def classify(cfg, caption, items):
 # ---------- main ----------
 
 def refresh_token():
+    if FB_LOGIN:  # Page tokens made from a long-lived user token don't expire
+        print(TOKEN)
+        return
     r = json.loads(http(f"{API}/refresh_access_token?grant_type=ig_refresh_token&access_token="
                         + urllib.parse.quote(os.environ["IG_ACCESS_TOKEN"])))
     print(r["access_token"])
@@ -194,6 +217,7 @@ def main():
     existing = {p["id"]: p for p in load(DATA / "posts.json", [])}
     reclassify = os.environ.get("RECLASSIFY") == "1"
 
+    resolve_ig_user()
     remote = fetch_all_media()
     print(f"Instagram returned {len(remote)} posts; {len(existing)} already on site")
     posts, new = [], 0
