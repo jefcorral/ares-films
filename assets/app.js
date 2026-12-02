@@ -16,9 +16,11 @@
   const hidden = new Set(cfg.hidden_ids || []);
   const forced = new Set(cfg.force_show_ids || []);
   const overrides = cfg.category_overrides || {};
+  const byTag = cfg.filter_by === "caption_tag";
+  const captionTag = (c) => ((c || "").split(/\n\s*\n/)[0].split("\n")[0].replace(/#\S+/g, "").trim()).slice(0, 60);
   const visible = posts
     .filter((p) => forced.has(p.id) || (p.show !== false && !hidden.has(p.id)))
-    .map((p) => ({ ...p, category: overrides[p.id] || p.category || "Other" }))
+    .map((p) => ({ ...p, category: overrides[p.id] || (byTag && captionTag(p.caption)) || p.category || "Other" }))
     .filter((p) => p.items && p.items.some((i) => i.src || i.poster));
 
   if (!visible.length) { $("#empty").hidden = false; return; }
@@ -35,7 +37,7 @@
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }) : null;
 
-  const order = cfg.categories || [];
+  const order = byTag ? [] : cfg.categories || [];
   const counts = {};
   visible.forEach((p) => (counts[p.category] = (counts[p.category] || 0) + 1));
   const cats = ["All", ...order.filter((c) => counts[c]), ...Object.keys(counts).filter((c) => !order.includes(c))];
@@ -59,7 +61,7 @@
     $("#grid").innerHTML = list.map((p, idx) => {
       const badge = p.items.length > 1 ? `<span class="badge">1/${p.items.length}</span>` : p.items[0].type === "video" ? `<span class="badge">&#9654; Film</span>` : "";
       return `<button class="card" data-i="${idx}"><img loading="lazy" src="${cover(p)}" alt="${esc(p.alt || p.title)}">${badge}
-        <div class="overlay"><div class="cat">${esc(p.category)}</div><div class="title">${esc(p.title)}</div></div></button>`;
+        <div class="overlay">${p.category !== p.title ? `<div class="cat">${esc(p.category)}</div>` : ""}<div class="title">${esc(p.title)}</div></div></button>`;
     }).join("");
     const grid = $("#grid");
     grid.classList.remove("swap"); void grid.offsetWidth; grid.classList.add("swap");

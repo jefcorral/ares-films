@@ -15,6 +15,7 @@
     "Behind the Scenes",
     "Other"
   ],
+  "filter_by": "caption_tag",
   "ai": {
     "provider": "auto",
     "openai_model": "gpt-4o-mini",

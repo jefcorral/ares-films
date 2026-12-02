@@ -43,6 +43,7 @@ Actions → **Sync Instagram** → **Run workflow**. Posts appear on the site in
 - `ai.hide_rule`: what the AI should hide.
 - `hidden_ids` / `force_show_ids`: manually hide or show a post (ids are in `data/posts.json`).
 - `category_overrides`: `{"<post id>": "Weddings"}` to fix a category.
+- `filter_by`: `"caption_tag"` makes the filter buttons use each caption's first line (text before the first blank line), e.g. "HCGN 5th Anniversary!". Remove it to filter by `categories` instead.
 - `download_videos` / `max_video_mb`: videos larger than this show a poster and link to Instagram.
 
 ## Local preview
