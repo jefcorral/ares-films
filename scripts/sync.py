@@ -63,6 +63,11 @@ def resolve_ig_user():
         if page.get("instagram_business_account"):
             IG_USER = page["instagram_business_account"]["id"]
             return
+    scopes = ig("debug_token", input_token=TOKEN).get("data", {}).get("granular_scopes", [])
+    for scope in scopes:
+        if scope.get("scope") == "instagram_basic" and scope.get("target_ids"):
+            IG_USER = scope["target_ids"][0]
+            return
     raise RuntimeError("No Instagram account is linked to the Facebook Page(s) for this token")
 
 
